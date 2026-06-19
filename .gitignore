@@ -1,0 +1,11 @@
+.env
+output/
+features.csv
+features.parquet
+__pycache__/
+*.pyc
+node_modules/
+bench/leaderboard_h.py
+.DS_Store
+bench/_*.py
+train.log
