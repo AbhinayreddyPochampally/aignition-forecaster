@@ -1,8 +1,0 @@
-
-=== Theta (60-day walk-forward) ===
-seg      stable_med stable_mean stable_cov  q4_med  q4_cov  fails
-TOTAL           20%         27%        76%     55%     50%      0
-Google          19%         25%        83%     59%     44%      0
-Meta            36%         82%        52%     51%     30%      0
-Bing            68%        409%        46%    700%      9%      0
-SCORE (Total+Google stable mean-err, lower=better): 25.8%

@@ -1,11 +1,20 @@
+# build artifacts / generated
 .env
+.env.example
 output/
 features.csv
 features.parquet
 __pycache__/
 *.pyc
 node_modules/
-bench/leaderboard_h.py
 .DS_Store
-bench/_*.py
 train.log
+
+# not asked for in the brief / submission guide — excluded from submission
+bench/
+app.py
+requirements-app.txt
+docs/PRODUCT_AND_DESIGN.md
+docs/COMPLIANCE.md
+docs/SUBMISSION_CHECKLIST.md
+docs/AIgnition_Technical_Documentation.docx

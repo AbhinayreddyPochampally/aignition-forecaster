@@ -112,7 +112,7 @@ Fitted economics on the sample (seasonality-controlled):
 
 ## 5. Model selection — walk-forward bake-off (60-day horizon)
 
-We ran a shared walk-forward benchmark (`bench/`) comparing candidate models on the
+We ran a shared walk-forward benchmark comparing candidate models on the
 SCORE = Total+Google stable-month mean absolute error (lower is better):
 
 | model | SCORE | Total coverage | Meta median err |
@@ -128,7 +128,7 @@ SCORE = Total+Google stable-month mean absolute error (lower is better):
 Gradient-boosting quantile regression was also tried but was too slow to refit per
 window and offered no accuracy gain on this small dataset.
 
-We then ran an **exhaustive combinatorial sweep** (`bench/leaderboard.py`): every base
+We then ran an **exhaustive combinatorial sweep**: every base
 model and all 2^k ensemble subsets, under median and mean aggregation — 46
 combinations in total. ETS alone was best on Total/Google (21%) but produces nothing
 for Meta (it needs non-zero weeks), so it is not viable product-wide. The best
@@ -136,7 +136,7 @@ combination that covers **every** segment is the **median of {ETS, deseasonalize
 Theta}** — SCORE 25.2%, coverage 83–93%, Total stable median 18%, and the best Meta
 (36%) and Bing (median 35%) of any configuration. Dropping standalone seasonal-naive
 actually *helped*, because the Theta member already carries a seasonal-naive anchor
-internally. Random multi-seed batch checks (`bench/random_eval.py`) confirm the score
+internally. Random multi-seed batch checks confirm the score
 is stable across windows (≈25–27% at 60 days) with no seed-fragility.
 
 ### Named date-range hold-outs (deployed ensemble, fit on data up to the cut)

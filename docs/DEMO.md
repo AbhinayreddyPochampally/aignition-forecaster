@@ -6,9 +6,8 @@ data ingestion → forecast generation → budget simulation → AI business ins
 ## 0. Setup (once)
 
 ```bash
-pip install -r requirements.txt          # forecasting pipeline (pandas, numpy)
-pip install -r requirements-app.txt      # demo dashboard (flask, openai, python-dotenv)
-cp .env.example .env                     # paste OpenAI key for AI insights (optional)
+pip install -r requirements.txt          # pandas, numpy, statsmodels, scipy
+export OPENAI_API_KEY=sk-...             # optional, only for the AI summary in step 4
 ```
 
 ## 1. Data ingestion
@@ -45,27 +44,34 @@ single number), with a regime + confidence flag.
 
 ## 3. Budget simulation
 
-Launch the dashboard and use the **Budget simulator**:
+The fitted spend→revenue response curves answer "if I spend $X, what revenue and ROAS
+should I expect?" Run a scenario from Python:
 
 ```bash
-python app.py        # http://localhost:5000
+python - <<'PY'
+import pickle, sys; sys.path.insert(0, "src")
+import budget_response as br
+art = pickle.load(open("pickle/model.pkl", "rb"))
+curves = {k: v["curve"] for k, v in art["segments"].items() if v.get("curve")}
+budgets = {"Google:Search": 60000, "Google:PerformanceMax": 120000, "Meta": 30000}
+print(br.simulate_scenario(curves, budgets, days=60).to_string(index=False))
+PY
 ```
 
-Enter a planned spend per segment, hit **Simulate**. The fitted spend→revenue
-response curves return expected revenue and ROAS, plus each segment's **marginal
-ROAS** (return on the next dollar) and a scale-up / pull-back verdict. This answers
-the brief's "forecast revenue based on different media budgets."
-
-Example: $258K across segments → ~$1.0M revenue at ~3.9× blended ROAS, with Meta
-flagged "scale up" (7× marginal) and Bing "pull back" (<1×).
+It returns expected revenue and ROAS per segment, plus each segment's **marginal ROAS**
+(return on the next dollar) and a scale-up / pull-back verdict — e.g. Meta "scale up"
+(~7× marginal), Bing "pull back" (<1×).
 
 ## 4. AI-generated business insights
 
-In the dashboard, click **Explain with OpenAI** (or run `python src/insights.py
---use-llm`). The system builds a deterministic evidence brief (forecast ranges,
-channel mix, marginal ROAS, headroom, recent anomalies) and an LLM narrates the
-causal story and a recommended budget move. Without a key it falls back to a
-grounded rule-based summary, so the demo never breaks.
+```bash
+python src/insights.py --use-llm        # omit --use-llm for the offline rule-based version
+```
+
+The system builds a deterministic evidence brief (forecast ranges, channel mix, marginal
+ROAS, headroom, recent anomalies) and an LLM narrates the causal story and a recommended
+budget move. Without a key it falls back to a grounded rule-based summary, so the demo
+never breaks.
 
 Talking point: the LLM only narrates figures the engine computed — it never invents
 numbers — so every claim traces back to the forecast.
