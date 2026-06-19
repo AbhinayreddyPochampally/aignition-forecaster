@@ -2,3 +2,7 @@ pandas==2.3.3
 numpy==2.2.6
 statsmodels==0.14.2
 scipy==1.13.1
+# used only by the optional AI causal summary (src/insights.py --use-llm); the
+# scored run.sh pipeline does not import these and stays fully offline.
+openai==1.51.0
+python-dotenv==1.0.1

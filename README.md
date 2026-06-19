@@ -36,12 +36,25 @@ python src/train.py --data-dir ./data --out ./pickle/model.pkl
 
 ### AI causal summary (optional, separate from scoring)
 
+The scored `run.sh` pipeline is fully offline and needs **no API key**. The AI causal
+summary is a separate command. To enable the LLM narration, provide an OpenAI key in
+either of two ways, then run with `--use-llm`:
+
 ```bash
-python src/insights.py            # rule-based summary; add --use-llm with OPENAI_API_KEY set
+# option 1 — environment variable
+export OPENAI_API_KEY=sk-...                 # Windows PowerShell: $env:OPENAI_API_KEY="sk-..."
+python src/insights.py --use-llm
+
+# option 2 — .env file (auto-loaded)
+echo "OPENAI_API_KEY=sk-..." > .env
+python src/insights.py --use-llm
 ```
 
-This is intentionally outside `run.sh` so the scored run stays offline. The LLM only
-narrates figures the engine computed — it never invents numbers.
+Model defaults to `gpt-4o-mini` (override with `OPENAI_MODEL`). **Without a key it
+automatically produces a grounded rule-based summary** — so it never errors. The LLM
+only narrates figures the engine computed (revenue/ROAS ranges, channel materiality,
+marginal-ROAS economics) and is prompted to prioritize by revenue share and explain
+*why* the outlook moves — it never invents numbers.
 
 ## Repository layout
 
